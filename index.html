@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BRCA Subtype4 체험 사이트 (이산수학 기반 · 교육/연구용)</title>
+  <style>
+.img-modal {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  align-items: center;
+  justify-content: center;
+}
+
+.img-modal img {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px;
+}
+
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  font-size: 36px;
+  color: #fff;
+  cursor: pointer;
+}
+
+    :root{
+      --bg:#0b1220;
+      --line:rgba(255,255,255,.10);
+      --text:#e8eefc;
+      --muted:#a9b6d3;
+      --accent:#7c5cff;
+      --ok:#2bd4a5;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Arial, "Apple SD Gothic Neo", sans-serif;
+      background:
+        radial-gradient(1000px 600px at 20% -10%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(900px 600px at 110% 0%, rgba(43,212,165,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 120%, rgba(255,204,102,.16), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+    .wrap{ max-width: 1120px; margin: 32px auto 60px; padding: 0 18px; }
+    header{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom: 16px; }
+    h1{ margin:0; font-size: 32px; letter-spacing:-0.02em; line-height:1.15; }
+    .subtitle{ margin-top:10px; color:var(--muted); font-size:14px; line-height:1.5; max-width: 840px; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      padding: 9px 12px; border-radius: 999px;
+      color: var(--muted); font-size: 13px; white-space: nowrap;
+    }
+    .dot{ width:8px; height:8px; border-radius:999px; background: rgba(255,255,255,.35); }
+    .dot.ok{ background: var(--ok); } .dot.bad{ background: var(--bad); } .dot.warn{ background: var(--warn); }
+
+    .grid{ display:grid; grid-template-columns: 1.05fr .95fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      padding: 16px;
+    }
+    .card h2{
+      margin:0 0 10px 0; font-size: 18px; letter-spacing:-0.01em;
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 7px 10px; border-radius:999px; font-size:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+    }
+    .small{ color: var(--muted); font-size:13px; line-height:1.55; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+    input[type="text"]{
+      width: min(520px, 100%);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="file"]{
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,.22);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+    }
+    .btn{
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      cursor:pointer;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover{ background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.22); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{ border-color: rgba(124,92,255,.55); background: rgba(124,92,255,.18); }
+    .btn.primary:hover{ background: rgba(124,92,255,.26); }
+
+    .divider{ height: 1px; background: var(--line); margin: 14px 0; }
+
+    .concepts{ display:grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    .concept{ border:1px solid rgba(255,255,255,.10); background: rgba(0,0,0,.18); border-radius: 16px; padding: 12px; }
+    .concept .head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 6px; }
+    .concept .name{ font-weight: 800; letter-spacing:-0.01em; }
+    .concept .tag{ font-size: 12px; color: var(--muted); border: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.06); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+    .concept .desc{ color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    .pipeline{ display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; margin-top: 10px; }
+    @media (max-width: 980px){ .pipeline{ grid-template-columns: 1fr; } }
+    .step{ border:1px solid rgba(255,255,255,.10); background: rgba(0,0,0,.18); border-radius: 16px; padding: 12px; }
+    .step .k{ color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .step .t{ font-weight: 800; letter-spacing:-0.01em; margin-bottom: 6px; }
+    .step .d{ color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+
+    .resultTop{ display:flex; align-items:flex-start; justify-content:space-between; gap: 10px; flex-wrap:wrap; margin-top: 8px; }
+    .pred{ font-size: 26px; margin: 2px 0 0; letter-spacing: -0.02em; }
+    .muted{ color: var(--muted); }
+
+    .bars{ display:flex; flex-direction:column; gap:10px; margin-top: 12px; }
+    .barRow{ display:grid; grid-template-columns: 160px 1fr 74px; gap:10px; align-items:center; }
+    @media (max-width: 520px){ .barRow{ grid-template-columns: 1fr; } }
+    .barLabel{ color: var(--text); opacity:.92; font-size: 13px; }
+    .barTrack{ height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow:hidden; border: 1px solid rgba(255,255,255,.10); }
+    .barFill{ height: 100%; width: 0%; background: linear-gradient(90deg, rgba(124,92,255,.9), rgba(43,212,165,.85)); border-radius: 999px; transition: width .45s ease; }
+    .barPct{ color: var(--muted); font-size: 12px; text-align:right; }
+
+    .note{ margin-top: 14px; color: var(--muted); font-size: 12.5px; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 12px; }
+
+    .toast{
+      position: fixed; right: 18px; bottom: 18px;
+      background: rgba(15,23,48,.92);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 12px 14px; border-radius: 14px;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      display:none; max-width: 380px;
+    }
+    .toast .tTitle{ font-weight:800; font-size:13px; margin-bottom:4px; }
+    .toast .tBody{ color: var(--muted); font-size:12px; line-height:1.4; }
+    .grid2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2x2 핵심 */
+  gap: 10px;
+  width: 100%;
+}
+
+.graph-img {
+  width: 100%;
+  height: 120px;        /* 🔥 여기서 크기 결정 */
+  object-fit: contain; /* 찌그러짐 방지 */
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+  </style>
+
+
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BRCA Subtype4 체험 사이트</h1>
+        <div class="subtitle">
+          이 페이지는 <b>진단용이 아닌 교육·연구 체험용</b>입니다.
+          CSV(1행=1샘플, 1937 feature 컬럼)를 업로드하면 AI가 <b>유방암 4-아형(Subtype4)</b> 분류 결과를 보여줍니다.
+          <br/>실제 임상 판단은 <b>의료진, 병리/영상/추가 검사, 표준 지침</b>을 기반으로 이루어져야 합니다.
+        </div>
+      </div>
+
+      <div class="pill">
+        <span class="dot" id="dotServer"></span>
+        <span id="serverText">서버 상태: 확인 전</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <section class="card">
+        <h2>이산수학 개념과 적용 <span class="badge"><span class="dot warn"></span> 개념 요약</span></h2>
+        <div class="small">
+          본 시스템은 데이터의 논리적 구조화(라벨링)와 고차원 특징 기반 분류를 연결합니다.
+        </div>
+
+        <div class="concepts">
+          <div class="concept">
+            <div class="head">
+              <div class="name">1) 집합의 분할 (Set Partition)</div>
+              <div class="tag">라벨 생성</div>
+            </div>
+            <div class="desc">
+              ER/PR/HER2 상태를 이용해 표본 집합을 <b>서로 겹치지 않는 4개 부분집합</b>으로 분할합니다.
+              (HR+/HER2+, HER2+, HR+/HER2-, TNBC)
+            </div>
+          </div>
+
+          <div class="concept">
+            <div class="head">
+              <div class="name">2) 분류 함수 (f: X → Y)</div>
+              <div class="tag">지도학습</div>
+            </div>
+            <div class="desc">
+              1937차원 특징 공간 X에서 4개 클래스 Y로 매핑하는 함수를 학습합니다.
+              출력은 “클래스”와 “클래스별 확률(신뢰도)”입니다.
+            </div>
+          </div>
+
+          <div class="concept">
+            <div class="head">
+              <div class="name">3) 그래프/라플라시안 (선택 확장)</div>
+              <div class="tag">구조 반영</div>
+            </div>
+            <div class="desc">
+              특징 간 상관으로 그래프를 만들고 라플라시안 L=D−A의 고유벡터를 활용하면
+              스펙트럴 특징을 추가해 구조 정보를 반영할 수 있습니다.
+            </div>
+          </div>
+
+          <div class="concept">
+            <div class="head">
+              <div class="name">4) 혼동행렬</div>
+              <div class="tag">오류 분석</div>
+            </div>
+            <div class="desc">
+              어떤 아형끼리 오분류가 많은지 교차표로 분석하여 모델 한계(불균형/표본 수/중복 특징)를 설명합니다.
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2 style="margin-top:0;">판단 과정(요약) <span class="badge"><span class="dot warn"></span> 파이프라인</span></h2>
+        <div class="pipeline">
+          <div class="step"><div class="k">STEP 1</div><div class="t">입력 검증</div><div class="d">CSV 컬럼이 학습 feature와 일치하는지 확인</div></div>
+          <div class="step"><div class="k">STEP 2</div><div class="t">표준화</div><div class="d">특징 스케일을 맞춰 안정적인 예측</div></div>
+          <div class="step"><div class="k">STEP 3</div><div class="t">분류</div><div class="d">다중 클래스 로지스틱 회귀로 4-아형 분류</div></div>
+          <div class="step"><div class="k">STEP 4</div><div class="t">확률</div><div class="d">클래스별 확률로 신뢰도 표시</div></div>
+          <div class="step"><div class="k">STEP 5</div><div class="t">해석</div><div class="d">오류/성능 지표로 결과 해석</div></div>
+        </div>
+
+        <div class="note">
+          발표용 한 줄: “집합 분할로 라벨을 생성하고, 분류 함수 f가 고차원 특징을 4-아형으로 매핑한다.”
+        </div>
+        <div class="divider"></div>
+
+<h2>모델 성능 시각화</h2>
+<div class="small">
+  본 AI 모델의 성능과 오류·편향을 시각적으로 확인할 수 있는 그래프입니다.
+</div>
+
+<div class="grid2x2">
+<img src="assets/photo1.png.png" class="graph-img" onclick="openModal(this)">
+<img src="assets/photo2.png.png" class="graph-img" onclick="openModal(this)">
+<img src="assets/photo3.png.png" class="graph-img" onclick="openModal(this)">
+<img src="assets/photo4.png.png" class="graph-img" onclick="openModal(this)">
+
+</div>
+
+
+
+
+      </section>
+
+      <!-- RIGHT -->
+      <section class="card">
+        <h2>서버 연결 및 체험 <span class="badge"><span class="dot warn"></span> 실시간</span></h2>
+
+        <div class="small">
+          먼저 서버를 확인하고(/health), 예시 CSV를 다운로드해 업로드하면 체험할 수 있습니다.
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <label class="small">API Base URL</label>
+          <input id="apiBase" type="text" value="http://127.0.0.1:8000" />
+        </div>
+
+        <div class="row">
+          <button class="btn primary" onclick="checkHealth()">/health 확인</button>
+          <button class="btn" onclick="openDocs()">API 문서</button>
+          <span class="badge" id="healthBadge"><span class="dot warn"></span> 대기</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2 style="margin-top:0;">CSV 업로드 예측 <span class="badge" id="runBadge"><span class="dot warn"></span> 준비</span></h2>
+
+        <div class="small">
+          업로드 형식: 1행=1샘플, 학습 feature 컬럼 포함(1937개).
+          <br/>※ 컬럼 누락 시 “입력 검증 실패”로 안내됩니다.
+        </div>
+
+        <div class="row">
+          <input type="file" id="csvFile" accept=".csv" />
+          <button class="btn primary" onclick="uploadAndPredict()">예측 실행</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="resultTop">
+          <div>
+            <div class="small muted">예측 Subtype4</div>
+            <div class="pred" id="predLabel">—</div>
+            <div class="small muted" id="predHint">아직 예측을 실행하지 않았습니다.</div>
+          </div>
+          <div>
+            <div class="small muted">상태</div>
+            <div class="badge" id="statusBadge"><span class="dot warn"></span> 대기</div>
+          </div>
+        </div>
+
+        <div class="bars" id="bars"></div>
+
+
+        <div class="divider"></div>
+
+        <h2 style="margin-top:0;">유방암 CSV 예시파일 만들기 <span class="badge"><span class="dot warn"></span> 체험용</span></h2>
+        <div class="small">
+          아래 버튼으로 <b>입력 형식을 체험</b>할 수 있는 CSV를 내려받을 수 있어요.
+          <br/>① <b>템플릿</b>: 헤더만 있는 파일 (값을 채워 업로드)
+          <br/>② <b>예시</b>: 임의 값으로 채운 1행 파일 (형식 체험용)
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" onclick="downloadTemplateFromServer()">템플릿 CSV 받기(헤더만)</button>
+          <button class="btn primary" onclick="downloadExampleCsv()">예시 CSV 생성(1행)</button>
+          <span class="badge" id="dlBadge"><span class="dot warn"></span> 준비</span>
+        </div>
+
+        <div class="note">
+          ※ “예시 CSV”는 실제 환자 데이터를 의미하지 않으며, 시스템 동작 흐름을 체험하기 위한 <b>가상 입력</b>입니다.
+        </div>
+        <div class="divider"></div>
+
+<h2>모델 성능·오류·편향 분석 <span class="badge"><span class="dot warn"></span> 참고</span></h2>
+
+<div class="small">
+  아래 내용은 본 AI 모델이 어떤 경우에 오류나 편향을 보이는지를
+  시각 자료를 통해 설명하기 위한 분석 결과입니다.
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+  <div class="concept">
+    <div class="head">
+      <div class="name">① Subtype 분포 (클래스 불균형)</div>
+      <div class="tag">Set Partition</div>
+    </div>
+    <img src="assets/subtype_distribution.png"
+         style="width:100%; border-radius:14px; border:1px solid rgba(255,255,255,.1);" />
+    <div class="desc">
+      HR+/HER2- 아형의 표본 수가 많아,
+      모델이 해당 아형으로 예측하는 경향(편향)을 가질 수 있습니다.
+    </div>
+  </div>
+
+  <div class="concept">
+    <div class="head">
+      <div class="name">② PCA 시각화</div>
+      <div class="tag">차원 축소</div>
+    </div>
+    <img src="assets/pca_2d.png"
+         style="width:100%; border-radius:14px; border:1px solid rgba(255,255,255,.1);" />
+    <div class="desc">
+      아형 간 데이터 분포가 완전히 분리되지 않아,
+      경계 부근에서 오분류가 발생할 수 있습니다.
+    </div>
+  </div>
+
+  <div class="concept">
+    <div class="head">
+      <div class="name">③ 혼동행렬</div>
+      <div class="tag">오류 위치</div>
+    </div>
+    <img src="assets/confusion_matrix.png"
+         style="width:100%; border-radius:14px; border:1px solid rgba(255,255,255,.1);" />
+    <div class="desc">
+      HR+/HER2+가 HR+/HER2-로 분류되는 경우가 많아,
+      유사한 특징을 가진 아형 간 혼동이 나타납니다.
+    </div>
+  </div>
+
+  <div class="concept">
+    <div class="head">
+      <div class="name">④ ROC 곡선</div>
+      <div class="tag">분류 성능</div>
+    </div>
+    <img src="assets/roc_ovr.png"
+         style="width:100%; border-radius:14px; border:1px solid rgba(255,255,255,.1);" />
+    <div class="desc">
+      소수 클래스(HER2+, HR+/HER2+)는
+      상대적으로 분류가 더 어려움을 보여줍니다.
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  요약: 본 모델은 클래스 불균형과 특징 분포의 겹침으로 인해
+  일부 유방암 아형에서 오류 및 편향을 가질 수 있습니다.
+</div>
+
+      </section>
+    </div>
+
+    <div class="toast" id="toast">
+      <div class="tTitle" id="toastTitle">알림</div>
+      <div class="tBody" id="toastBody">내용</div>
+    </div>
+  </div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function apiBase(){ return $("apiBase").value.trim().replace(/\/+$/, ""); }
+
+function toast(title, body){
+  $("toastTitle").textContent = title;
+  $("toastBody").textContent = body;
+  const t = $("toast");
+  t.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=> t.style.display="none", 2600);
+}
+
+function setServerState(ok, text){
+  const dot = $("dotServer");
+  dot.className = "dot " + (ok ? "ok" : "bad");
+  $("serverText").textContent = text;
+
+  const badge = $("healthBadge");
+  badge.innerHTML = ok
+    ? '<span class="dot ok"></span> 연결됨'
+    : '<span class="dot bad"></span> 연결 실패';
+}
+
+function openDocs(){
+  window.open(apiBase() + "/docs", "_blank");
+}
+
+async function checkHealth(){
+  $("healthBadge").innerHTML = '<span class="dot warn"></span> 확인 중...';
+  try{
+    const res = await fetch(apiBase() + "/health", { method:"GET" });
+    const data = await res.json();
+    if(res.ok && data.status === "ok"){
+      setServerState(true, `서버 상태: ONLINE (features=${data.n_features})`);
+      toast("서버 연결 성공", `classes: ${(data.classes||[]).join(", ")}`);
+    }else{
+      setServerState(false, "서버 상태: OFFLINE (응답 이상)");
+      toast("서버 응답 이상", "서버가 켜져 있는지 확인하세요.");
+    }
+  }catch(e){
+    setServerState(false, "서버 상태: OFFLINE (연결 불가)");
+    toast("연결 실패", "서버 실행/주소/CORS 설정을 확인하세요.");
+  }
+}
+
+function setRunning(isRunning){
+  $("runBadge").innerHTML = isRunning
+    ? '<span class="dot warn"></span> 실행 중...'
+    : '<span class="dot ok"></span> 완료';
+  $("statusBadge").innerHTML = isRunning
+    ? '<span class="dot warn"></span> 처리 중'
+    : '<span class="dot ok"></span> 완료';
+}
+
+function renderBars(probabilities){
+  const bars = $("bars");
+  bars.innerHTML = "";
+  if(!probabilities) return;
+
+  const entries = Object.entries(probabilities).sort((a,b)=> b[1]-a[1]);
+  for(const [cls, p] of entries){
+    const pct = Math.round(p * 1000) / 10;
+    const row = document.createElement("div");
+    row.className = "barRow";
+    row.innerHTML = `
+      <div class="barLabel mono">${cls}</div>
+      <div class="barTrack"><div class="barFill"></div></div>
+      <div class="barPct mono">${pct.toFixed(1)}%</div>
+    `;
+    bars.appendChild(row);
+    requestAnimationFrame(()=> {
+      row.querySelector(".barFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
+    });
+  }
+}
+
+async function uploadAndPredict(){
+  const f = $("csvFile").files[0];
+  if(!f){
+    toast("파일 없음", "CSV 파일을 선택하세요.");
+    return;
+  }
+
+  setRunning(true);
+  $("predLabel").textContent = "—";
+  $("predHint").textContent = "예측 요청 중...";
+  $("bars").innerHTML = "";
+
+  const form = new FormData();
+  form.append("file", f);
+
+  try{
+    const res = await fetch(apiBase() + "/predict_csv", { method:"POST", body: form });
+    const data = await res.json();
+
+    if(!res.ok || data.error){
+      $("predLabel").textContent = "오류";
+      $("predHint").textContent =
+        data.error === "missing_columns"
+          ? `입력 검증 실패: 학습 feature 컬럼 누락 (missing_count=${data.missing_count})`
+          : (data.error ? `에러: ${data.error}` : "서버 오류");
+      toast("예측 실패", "CSV 컬럼 구조(1937 feature)가 학습과 동일한지 확인하세요.");
+      setRunning(false);
+      return;
+    }
+
+    const first = (data.results && data.results.length) ? data.results[0] : null;
+    if(first){
+      $("predLabel").textContent = first.prediction || "—";
+      $("predHint").textContent = `입력 ${data.n_rows}행 중 1행 결과를 표시합니다.`;
+      renderBars(first.probabilities);
+      toast("예측 완료", `Prediction: ${first.prediction}`);
+    }else{
+      $("predLabel").textContent = "—";
+      $("predHint").textContent = "결과가 비어 있습니다.";
+    }
+
+    setRunning(false);
+
+  }catch(e){
+    $("predLabel").textContent = "연결 실패";
+    $("predHint").textContent = "서버 실행/주소/CORS 설정을 확인하세요.";
+    toast("연결 실패", "브라우저 정책(CORS) 또는 서버 주소 문제일 수 있어요.");
+    setRunning(false);
+  }
+}
+
+function setDlState(ok, text){
+  const el = $("dlBadge");
+  el.innerHTML = ok
+    ? '<span class="dot ok"></span> ' + text
+    : '<span class="dot warn"></span> ' + text;
+}
+
+async function downloadTemplateFromServer(){
+  setDlState(false, "다운로드 중...");
+  try{
+    const url = apiBase() + "/template_csv";
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("HTTP " + res.status);
+
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "template_1937_empty.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+
+    setDlState(true, "템플릿 저장됨");
+    toast("다운로드 완료", "template_1937_empty.csv");
+  }catch(e){
+    setDlState(false, "실패");
+    toast("다운로드 실패", "서버 연결(/health)과 주소를 확인하세요.");
+  }
+}
+
+async function downloadExampleCsv(){
+  setDlState(false, "생성 중...");
+  try{
+    // 서버 템플릿을 받아 정확한 컬럼 헤더 확보
+    const res = await fetch(apiBase() + "/template_csv");
+    if(!res.ok) throw new Error("HTTP " + res.status);
+
+    const text = await res.text();
+    const headerLine = text.trim();
+    const headers = headerLine.split(",");
+
+    // 1행: 형식 체험용 랜덤 값(원하면 전부 0으로 바꿔도 됨)
+    const values = headers.map(() => (Math.random().toFixed(5)));
+    const csv = headerLine + "\n" + values.join(",") + "\n";
+
+    const blob = new Blob([csv], {type: "text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "demo_example_1row.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+
+    setDlState(true, "예시 저장됨");
+    toast("예시 CSV 생성 완료", "demo_example_1row.csv");
+  }catch(e){
+    setDlState(false, "실패");
+    toast("생성 실패", "서버 연결(/health)과 주소를 확인하세요.");
+  }
+}
+
+window.addEventListener("load", () => {
+  checkHealth();
+});
+</script>
+<script>
+  function openModal(img) {
+    const modal = document.getElementById("imgModal");
+    const modalImg = document.getElementById("modalImg");
+    modal.style.display = "flex";
+    modalImg.src = img.src;
+  }
+
+  function closeModal() {
+    document.getElementById("imgModal").style.display = "none";
+  }
+</script>
+
+
+<!-- 이미지 확대 모달 -->
+<div id="imgModal" class="img-modal" onclick="closeModal()">
+  <span class="close-btn">&times;</span>
+  <img id="modalImg" class="modal-content">
+</div>
+
+</body>
+</div>
+
+</html>
